@@ -601,11 +601,12 @@ static int screen_present(void)
     px = n; cap = (long)ww * wh;
   }
   ob_screen_draw(px, ww, wh, ww);
-  if (overbar_client_open()) overbar_client_draw(px, ww, wh, ww);
+  if (overbar_client_open() && !ob_plat_overlay_layered()) overbar_client_draw(px, ww, wh, ww);
   if (use_gl) {
     int dw, dh;
     SDL_GL_GetDrawableSize(win, &dw, &dh);
     ob_gl_set_target(dw, dh);
+    ob_gl_layer(ob_plat_overlay_layer(ww, wh), ww, wh);    /* the vector overlay over the window */
     ob_gl_render(win, ob_screen_look(), OB_CLASS_HIRES, px, ww, wh, 0, 0, dw, dh);
   } else {
     if (!stex || sw != ww || sh != wh) {
@@ -619,6 +620,8 @@ static int screen_present(void)
     SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
     SDL_RenderClear(ren);
     SDL_RenderCopy(ren, stex, 0, 0);
+    { int lw = 0, lh = 0; client_size(&lw, &lh); ob_plat_overlay_render(ren, lw, lh); }
+    ob_plat_test_dump(ren);
     SDL_RenderPresent(ren);
   }
   return 1;
@@ -655,7 +658,7 @@ void video_present(void)
   stats_tick(hash != last_hash);
   last_hash = hash;
   if (!overbar_client_open()) overbar_client_set_class(w <= 320);
-  if (overbar_client_open()) overbar_client_draw(argb, w, h, w);
+  if (overbar_client_open() && !ob_plat_overlay_layered()) overbar_client_draw(argb, w, h, w);
   if (ob_plat_osk_is_open()) ob_plat_osk_draw(argb, w, h, w);
   {
     int vx, vy, vw, vh;
@@ -669,6 +672,7 @@ void video_present(void)
         ob_class cls;
         const ob_look *lk = cur_look(w, &cls);
         ob_gl_set_target(dw, dh);
+        ob_gl_layer(ob_plat_overlay_layer(ww, wh), ww, wh);    /* the vector overlay over the window */
         ob_gl_render(win, lk, cls, argb, w, h, vx * dw / ww, (wh - vy - vh) * dh / wh, vw * dw / ww, vh * dh / wh);
       }
     } else {
@@ -694,6 +698,8 @@ void video_present(void)
       }
       if (rtex && px && rw == pw && rh == ph) { SDL_UpdateTexture(rtex, 0, px, pw * 4); SDL_RenderCopy(ren, rtex, 0, &dst); }
       else { SDL_UpdateTexture(tex, 0, argb, w * 4); SDL_RenderCopy(ren, tex, 0, &dst); }
+      { int lw = 0, lh = 0; client_size(&lw, &lh); ob_plat_overlay_render(ren, lw, lh); }
+      ob_plat_test_dump(ren);
       SDL_RenderPresent(ren);
     }
   }
