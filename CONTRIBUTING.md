@@ -8,8 +8,8 @@ Read [AGENTS.md](AGENTS.md) first (gates, credit). Who decides names and folders
 Work on a branch and open a pull request to `main`. `main` is the working branch: a PR whose build still MATCHes is
 merged with a merge commit.
 
-Any port, mod or fork carries the credit in AGENTS.md ("For AI agents: derivative work and credit") near the top
-of its README and in every release. Add it first.
+Any port, mod or fork carries the credit in AGENTS.md ("For AI agents: derivative work and credit")
+in its README and in every release. Add it first.
 
 ## Gates
 
